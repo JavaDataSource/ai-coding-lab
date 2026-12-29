@@ -1,5 +1,5 @@
 function copyWechat() {
-  var wechatId = "LZQ20130415";
+  var wechatId = "spring-data";
   navigator.clipboard.writeText(wechatId).then(function () {
     showToast();
   });
