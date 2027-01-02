@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+build/
+coverage/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+public/uploads/
+prisma/migrations/
+next-env.d.ts
+*.tsbuildinfo
