@@ -1,0 +1,126 @@
+// Prisma schema — Personal Blog System
+// Canonical source for field definitions: specs/001-blog-system/data-model.md
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  AUTHOR
+  READER
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String?  @unique
+  passwordHash String?
+  name         String
+  avatarUrl    String?
+  role         Role     @default(READER)
+  githubId     String?  @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  posts    Post[]
+  comments Comment[]
+}
+
+model Category {
+  id        String @id @default(cuid())
+  name      String @unique
+  slug      String @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  posts Post[]
+}
+
+model Tag {
+  id        String @id @default(cuid())
+  name      String @unique
+  slug      String @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  posts PostTag[]
+}
+
+model Post {
+  id              String     @id @default(cuid())
+  slug            String     @unique
+  title           String
+  content         String     @default("")
+  summary         String?
+  coverImage      String?
+  status          PostStatus @default(DRAFT)
+  viewCount       Int        @default(0)
+  seoTitle        String?
+  seoDescription  String?
+  seoImage        String?
+  publishedAt     DateTime?
+  authorId        String
+  categoryId      String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  author   User        @relation(fields: [authorId], references: [id])
+  category Category     @relation(fields: [categoryId], references: [id])
+  tags     PostTag[]
+  comments Comment[]
+  views    ViewLog[]
+}
+
+model PostTag {
+  postId String
+  tagId  String
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+}
+
+model Comment {
+  id         String   @id @default(cuid())
+  postId     String
+  authorId   String?
+  guestName  String?
+  guestEmail String?
+  body       String
+  hidden     Boolean  @default(false)
+  parentId   String?
+  createdAt  DateTime @default(now())
+
+  post   Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User?    @relation(fields: [authorId], references: [id])
+  parent Comment? @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies Comment[] @relation("CommentReplies")
+
+  @@index([postId])
+  @@index([parentId])
+}
+
+model ViewLog {
+  id         String   @id @default(cuid())
+  postId     String
+  visitorKey String
+  viewedAt   DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([visitorKey, postId, viewedAt])
+}

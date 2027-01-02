@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Prose styling for rendered Markdown (article detail + about). */
+.prose {
+  line-height: 1.7;
+}
+.prose h1 { @apply mb-4 mt-8 text-3xl font-bold; }
+.prose h2 { @apply mb-3 mt-6 text-2xl font-bold; }
+.prose h3 { @apply mb-2 mt-4 text-xl font-semibold; }
+.prose p { @apply mb-4; }
+.prose ul, .prose ol { @apply mb-4 pl-6; }
+.prose li { @apply mb-1; }
+.prose a { @apply text-blue-600 hover:underline; }
+.prose code { @apply rounded bg-gray-100 px-1.5 py-0.5 text-sm; }
+.prose pre { @apply mb-4 overflow-x-auto rounded bg-gray-900 p-4 text-sm text-gray-100; }
+.prose blockquote { @apply border-l-4 border-gray-300 pl-4 italic text-gray-600; }
+.prose table { @apply mb-4 w-full border-collapse; }
+.prose th, .prose td { @apply border border-gray-200 p-2 text-left; }
+.prose img { @apply rounded; }
+.prose hr { @apply my-6; }
